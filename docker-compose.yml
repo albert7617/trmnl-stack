@@ -1,0 +1,41 @@
+services:
+  tw-power-plant:
+    build:
+      context: ./tw-power-plant
+    ports:
+      - "8090:80"
+    volumes:
+      - ./tw-power-plant/data:/app/data
+    environment:
+      - TRMNL_PLUGIN_API_KEY=${TRMNL_PLUGIN_API_KEY_POWER}
+    restart: unless-stopped
+
+  trmnl-japanese:
+    build:
+      context: ./trmnl-japanese
+    ports:
+      - "8091:80"
+    volumes:
+      - ./trmnl-japanese/data:/app/data
+    environment:
+      - TRMNL_PLUGIN_API_KEY=${TRMNL_PLUGIN_API_KEY_JAPANESE}
+    restart: unless-stopped
+
+  trmnl-steam-current-player:
+    build:
+      context: ./trmnl-steam-current-player
+    ports:
+      - "8092:80"
+    environment:
+      - TRMNL_PLUGIN_API_KEY=${TRMNL_PLUGIN_API_KEY_STEAM_CURRENT_PLAYER}
+    restart: unless-stopped
+
+  cloudflared:
+    image: cloudflare/cloudflared
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - tw-power-plant
+      - trmnl-japanese
+    environment:
+      - TUNNEL_URL=http://power-plant
+    restart: unless-stopped
